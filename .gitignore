@@ -39,3 +39,6 @@ projects/*
 /.venv/
 /Pipfile
 /.pydevproject
+
+*.vcxproj
+*.vcxproj.filters
