@@ -22,7 +22,7 @@
 #include "../../base/base64.h"
 #include "../signature_verifier.hpp"
 
-#define RSA_KEY_BITLEN 4096
+#define RSA_KEY_BITLEN 1024
 
 namespace license {
 namespace os {
