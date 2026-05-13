@@ -3,7 +3,10 @@
 
 param(
     [string]$BoostRoot = "D:\local\boost_1_79_0",
-    [string]$ProjectName = "licenseControl"
+    [string]$ProjectName = "licenseControl",
+    [string]$BoostToolset = "msvc-14.2",
+    [string]$CMakeGenerator = "Visual Studio 17 2022",
+    [string]$CMakeToolset = "v142"
 )
 
 Write-Host "========================================" -ForegroundColor Cyan
@@ -13,7 +16,10 @@ Write-Host ""
 
 Write-Host "Configuration:" -ForegroundColor Green
 Write-Host "  Boost Root: $BoostRoot"
+Write-Host "  Boost Toolset: $BoostToolset"
 Write-Host "  Project: $ProjectName"
+Write-Host "  CMake Generator: $CMakeGenerator"
+Write-Host "  CMake Toolset: $CMakeToolset"
 Write-Host "  Build Type: Release"
 Write-Host ""
 
@@ -66,8 +72,9 @@ if (Test-Path $buildDir -PathType Container) {
 
 # Configure with generator
 $cmakeArgs = @(
-    '-G', 'Visual Studio 17 2022',
+    '-G', $CMakeGenerator,
     '-A', 'x64',
+    '-T', $CMakeToolset, # Use v142 toolset for better compatibility with qt6.5 which only supports up to vs2019
     '-DCMAKE_BUILD_TYPE=Release',
     "-DCMAKE_INSTALL_PREFIX=$installDir",
     "-DBoost_NO_BOOST_CMAKE=ON",
@@ -158,3 +165,7 @@ Write-Host "   .\install\bin\$ProjectName\lccinspector.exe"
 Write-Host ""
 Write-Host "3. Create hardware-bound license:"
 Write-Host "   .\install\bin\lccgen.exe license activate -n $ProjectName -p .\projects -id <fingerprint>"
+Write-Host ""
+Write-Host "Boost build example:" -ForegroundColor Cyan
+Write-Host "   .\bootstrap.bat"
+Write-Host "   .\b2 toolset=$BoostToolset address-model=64 variant=release link=static threading=multi install"

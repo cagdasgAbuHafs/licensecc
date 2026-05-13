@@ -217,19 +217,6 @@
 #include <map>
 #include <list>
 #include <algorithm>
-
-// Compatibility shim: older SimpleIni versions expect std::binary_function which
-// was removed in C++17/MSVC STL. Provide a minimal replacement when missing.
-#if defined(_MSC_VER) && !defined(__cpp_lib_erase_if)
-namespace std {
-    template <class Arg1, class Arg2, class Result>
-    struct binary_function {
-        typedef Arg1 first_argument_type;
-        typedef Arg2 second_argument_type;
-        typedef Result result_type;
-    };
-}
-#endif
 #include <stdio.h>
 
 #ifdef SI_SUPPORT_IOSTREAMS
