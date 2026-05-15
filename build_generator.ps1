@@ -6,8 +6,15 @@ param(
     [string]$ProjectName = "licenseControl",
     [string]$BoostToolset = "msvc-14.2",
     [string]$CMakeGenerator = "Visual Studio 17 2022",
-    [string]$CMakeToolset = "v142"
+    [string]$CMakeToolset = "v142",
+    [string]$BuildConfig = "Release"
 )
+
+# Validate BuildConfig
+if ($BuildConfig -notmatch '^(Debug|Release)$') {
+    Write-Host "ERROR: BuildConfig must be 'Debug' or 'Release', got '$BuildConfig'" -ForegroundColor Red
+    exit 1
+}
 
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "Building licensecc Generator"
@@ -20,7 +27,7 @@ Write-Host "  Boost Toolset: $BoostToolset"
 Write-Host "  Project: $ProjectName"
 Write-Host "  CMake Generator: $CMakeGenerator"
 Write-Host "  CMake Toolset: $CMakeToolset"
-Write-Host "  Build Type: Release"
+Write-Host "  Build Config: $BuildConfig"
 Write-Host ""
 
 # Verify Boost exists
@@ -75,7 +82,7 @@ $cmakeArgs = @(
     '-G', $CMakeGenerator,
     '-A', 'x64',
     '-T', $CMakeToolset, # Use v142 toolset for better compatibility with qt6.5 which only supports up to vs2019
-    '-DCMAKE_BUILD_TYPE=Release',
+    '-DCMAKE_BUILD_TYPE=' + $BuildConfig,
     "-DCMAKE_INSTALL_PREFIX=$installDir",
     "-DBoost_NO_BOOST_CMAKE=ON",
     "-DBOOST_ROOT=$BoostRoot",
@@ -109,7 +116,7 @@ Write-Host ""
 Write-Host "Building..." -ForegroundColor Yellow
 
 try {
-    cmake --build "$buildDir" --config Release
+    cmake --build "$buildDir" --config $BuildConfig
     if ($LASTEXITCODE -ne 0) {
         Write-Host "BUILD FAILED" -ForegroundColor Red
         exit 1
@@ -123,7 +130,7 @@ Write-Host ""
 Write-Host "Installing..." -ForegroundColor Yellow
 
 try {
-    cmake --install "$buildDir" --config Release
+    cmake --install "$buildDir" --config $BuildConfig
     if ($LASTEXITCODE -ne 0) {
         Write-Host "INSTALLATION FAILED" -ForegroundColor Red
         exit 1
@@ -168,4 +175,8 @@ Write-Host "   .\install\bin\lccgen.exe license activate -n $ProjectName -p .\pr
 Write-Host ""
 Write-Host "Boost build example:" -ForegroundColor Cyan
 Write-Host "   .\bootstrap.bat"
+Write-Host "   To build Release only:"
 Write-Host "   .\b2 toolset=$BoostToolset address-model=64 variant=release link=static threading=multi install"
+Write-Host ""
+Write-Host "   To build both Debug and Release (recommended):"
+Write-Host "   .\b2 toolset=$BoostToolset address-model=64 variant=debug,release link=static threading=multi install"

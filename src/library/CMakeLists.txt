@@ -14,6 +14,10 @@ ADD_LIBRARY(licensecc_static STATIC
     $<TARGET_OBJECTS:base>
 )
 
+  set_target_properties(licensecc_static PROPERTIES
+    DEBUG_POSTFIX _d
+  )
+
 if(CODE_COVERAGE AND UNIX)
 	  if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.13)
 	    target_link_options(licensecc_static PUBLIC --coverage)
